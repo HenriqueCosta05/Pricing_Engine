@@ -1,6 +1,19 @@
-# Pricing Engine
+<h1 align="center">Pricing Engine</h1>
+<h3 align="center">Scrape product prices and query price statistics for similar products</h3>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python" />
+  <img src="https://img.shields.io/badge/FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white" alt="FastAPI" />
+  <img src="https://img.shields.io/badge/PostgreSQL-4169E1?style=for-the-badge&logo=postgresql&logoColor=white" alt="PostgreSQL" />
+</p>
 
 FastAPI service for scraping e-commerce product pages, ingesting product data into PostgreSQL + pgvector, and generating price intelligence summaries.
+
+**Status:** proof of concept. There is no authentication and there are no tests, and the scrape endpoints fetch any URL they are given, so do not expose the service.
+
+## How it works
+
+![Pages are crawled to JSON, ingested with embeddings into pgvector, then queried for price statistics](.github/assets/pipeline.svg)
 
 ## Project Structure
 
@@ -42,8 +55,9 @@ DB_HOST=localhost
 # Used by the crawler LLM schema generation
 GEMINI_API_KEY=your_gemini_key_here
 
-# Present in current config module
-AI_API_KEY=optional_key
+# Optional overrides
+# EMBEDDING_MODEL=intfloat/multilingual-e5-small
+# LLM_PROVIDER=gemini/gemini-1.5-flash
 ```
 
 ## 3) Prepare PostgreSQL + pgvector
@@ -147,7 +161,7 @@ curl -X POST "http://localhost:8000/api/v1/intelligence/pricing" \
 
 ## Generated Runtime Folders
 
-- `schemas/`: one schema file per domain
+- `schemas/`: one schema file per domain (and per product, when `products` is given)
 - `data_buffer/`: scraped JSON payloads before ingestion
 
 These folders are created automatically when scraping starts.
@@ -161,5 +175,5 @@ These folders are created automatically when scraping starts.
 
 ## Notes
 
-- `services/embedding.py` uses `SentenceTransformer` and reads `MODEL_NAME` from `core/config.py`.
-- The ingestion step currently keeps files in `data_buffer/` (deletion is commented out).
+- `services/embedding.py` uses `SentenceTransformer` and reads `EMBEDDING_MODEL` from `core/config.py`.
+- The ingestion step currently keeps files in `data_buffer/` (deletion is commented out), so running it again inserts the same rows twice.
